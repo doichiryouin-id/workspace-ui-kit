@@ -6,14 +6,14 @@
  * shadcn `<Input>` をラップし、Lab v3 で確定した規律で編集体験を統一する:
  *   - 常に `<Input>` 表示（Type-direct、ADR-0014）
  *   - `border-input` + `bg-card` で「手前」感を出し、編集可能と一目で分かる
- *   - 保存: blur / Enter（値が変わっていれば onSave）
+ *   - 保存: blur（値が変わっていれば onSave）。IME 確定の Enter で blur しない
  *   - キャンセル: Esc で value に戻して blur
  *
  * ADR-0014 で旧 ADR-0010 §6 D R5「shadcn Input MUST 禁止」を撤回。
  * 雛形では候補者の「氏名・採用担当・連絡先・希望年収（min/max）」等で再利用。
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -40,6 +40,11 @@ type SharedInputProps = Pick<
   "value" | "onSave" | "ariaLabel" | "inputType" | "placeholder" | "className"
 >;
 
+/** IME 変換確定の Enter を通常の Enter と区別する */
+function isImeComposing(e: React.KeyboardEvent): boolean {
+  return e.nativeEvent.isComposing || e.keyCode === 229;
+}
+
 function DeferredInlineTextField({
   value,
   onSave,
@@ -48,21 +53,43 @@ function DeferredInlineTextField({
   placeholder,
   className,
 }: SharedInputProps) {
+  const [draft, setDraft] = useState(value);
+  const [prevValue, setPrevValue] = useState(value);
+  const focusedRef = useRef(false);
+  const skipSaveRef = useRef(false);
+
+  // フォーカス中は親の value で下書きを潰さない（IME・連続入力を守る）
+  if (value !== prevValue) {
+    setPrevValue(value);
+    if (!focusedRef.current) {
+      setDraft(value);
+    }
+  }
+
   return (
     <Input
-      key={value}
       type={inputType}
-      defaultValue={value}
+      value={draft}
       placeholder={placeholder ?? "未設定"}
       aria-label={ariaLabel}
-      onBlur={(e) => {
-        if (e.target.value !== value) onSave(e.target.value);
+      onChange={(e) => setDraft(e.target.value)}
+      onFocus={() => {
+        focusedRef.current = true;
+      }}
+      onBlur={() => {
+        focusedRef.current = false;
+        if (skipSaveRef.current) {
+          skipSaveRef.current = false;
+          setDraft(value);
+          return;
+        }
+        if (draft !== value) onSave(draft);
       }}
       onKeyDown={(e) => {
-        if (e.key === "Enter") {
-          (e.target as HTMLInputElement).blur();
-        } else if (e.key === "Escape") {
-          (e.target as HTMLInputElement).value = value;
+        if (isImeComposing(e)) return;
+        if (e.key === "Escape") {
+          skipSaveRef.current = true;
+          setDraft(value);
           (e.target as HTMLInputElement).blur();
         }
       }}
@@ -81,10 +108,14 @@ function LiveInlineTextField({
 }: SharedInputProps) {
   const [draft, setDraft] = useState(value);
   const [prevValue, setPrevValue] = useState(value);
+  const focusedRef = useRef(false);
+  const skipSaveRef = useRef(false);
 
   if (value !== prevValue) {
     setPrevValue(value);
-    setDraft(value);
+    if (!focusedRef.current) {
+      setDraft(value);
+    }
   }
 
   return (
@@ -97,12 +128,24 @@ function LiveInlineTextField({
         setDraft(e.target.value);
         onSave(e.target.value);
       }}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") {
-          (e.target as HTMLInputElement).blur();
-        } else if (e.key === "Escape") {
+      onFocus={() => {
+        focusedRef.current = true;
+      }}
+      onBlur={() => {
+        focusedRef.current = false;
+        if (skipSaveRef.current) {
+          skipSaveRef.current = false;
           setDraft(value);
           if (draft !== value) onSave(value);
+          return;
+        }
+        if (draft !== value) onSave(draft);
+      }}
+      onKeyDown={(e) => {
+        if (isImeComposing(e)) return;
+        if (e.key === "Escape") {
+          skipSaveRef.current = true;
+          setDraft(value);
           (e.target as HTMLInputElement).blur();
         }
       }}

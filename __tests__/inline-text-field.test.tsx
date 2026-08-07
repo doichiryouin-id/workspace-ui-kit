@@ -55,6 +55,40 @@ describe("InlineTextField (deferred / non-live)", () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 
+  it("IME 確定の Enter では onSave しない", () => {
+    const onSave = vi.fn();
+    const { getByLabelText } = render(
+      <InlineTextField value="" onSave={onSave} ariaLabel="動画タイトル" />,
+    );
+    const input = getByLabelText("動画タイトル") as HTMLInputElement;
+
+    input.focus();
+    fireEvent.change(input, { target: { value: "めまい" } });
+    fireEvent.keyDown(input, {
+      key: "Enter",
+      isComposing: true,
+      keyCode: 229,
+    });
+
+    expect(onSave).not.toHaveBeenCalled();
+    expect(input.value).toBe("めまい");
+  });
+
+  it("通常の Enter でも onSave しない（blur するまで保存しない）", () => {
+    const onSave = vi.fn();
+    const { getByLabelText } = render(
+      <InlineTextField value="" onSave={onSave} ariaLabel="動画タイトル" />,
+    );
+    const input = getByLabelText("動画タイトル") as HTMLInputElement;
+
+    input.focus();
+    fireEvent.change(input, { target: { value: "title" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+
+    expect(onSave).not.toHaveBeenCalled();
+    expect(input.value).toBe("title");
+  });
+
   it("blur で値が変わったときだけ onSave を呼ぶ", () => {
     const onSave = vi.fn();
     const { getByLabelText } = render(

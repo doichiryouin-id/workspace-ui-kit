@@ -7,11 +7,13 @@
  *   - 常に `<Textarea>` 表示（Type-direct、ADR-0014）
  *   - `bg-card` で周囲（bg-background）より明るく「手前」感を出す
  *   - `field-sizing: content`（Tailwind v4 / shadcn v4 の textarea デフォルト）で内容に応じて自動リサイズ
- *   - 保存: blur で onSave 発火（値が変わっていれば）。Cmd+Enter で blur
- *   - キャンセル: Esc で defaultValue に戻して blur
+ *   - 保存: blur で onSave 発火（値が変わっていれば）。Cmd+Enter で blur（IME 確定中は除く）
+ *   - キャンセル: Esc で value に戻して blur
  *
  * 雛形では「職務経歴」「志望動機」のような長文項目で再利用。
  */
+
+import { useRef, useState } from "react";
 
 import { Textarea } from "@/components/ui/textarea";
 
@@ -26,25 +28,53 @@ export type InlineTextareaFieldProps = {
   placeholder?: string;
 };
 
+function isImeComposing(e: React.KeyboardEvent): boolean {
+  return e.nativeEvent.isComposing || e.keyCode === 229;
+}
+
 export function InlineTextareaField({
   value,
   onSave,
   ariaLabel,
   placeholder,
 }: InlineTextareaFieldProps) {
+  const [draft, setDraft] = useState(value);
+  const [prevValue, setPrevValue] = useState(value);
+  const focusedRef = useRef(false);
+  const skipSaveRef = useRef(false);
+
+  if (value !== prevValue) {
+    setPrevValue(value);
+    if (!focusedRef.current) {
+      setDraft(value);
+    }
+  }
+
   return (
     <Textarea
-      defaultValue={value}
+      value={draft}
       placeholder={placeholder ?? "未設定"}
       aria-label={ariaLabel}
-      onBlur={(e) => {
-        if (e.target.value !== value) onSave(e.target.value);
+      onChange={(e) => setDraft(e.target.value)}
+      onFocus={() => {
+        focusedRef.current = true;
+      }}
+      onBlur={() => {
+        focusedRef.current = false;
+        if (skipSaveRef.current) {
+          skipSaveRef.current = false;
+          setDraft(value);
+          return;
+        }
+        if (draft !== value) onSave(draft);
       }}
       onKeyDown={(e) => {
+        if (isImeComposing(e)) return;
         if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
           (e.target as HTMLTextAreaElement).blur();
         } else if (e.key === "Escape") {
-          (e.target as HTMLTextAreaElement).value = value;
+          skipSaveRef.current = true;
+          setDraft(value);
           (e.target as HTMLTextAreaElement).blur();
         }
       }}

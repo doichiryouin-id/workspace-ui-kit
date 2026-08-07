@@ -122,17 +122,9 @@ function ScheduleSlotCard({
   return (
     <li id={shootingScheduleDomId(entry.id)}>
       <article
-        role="button"
-        tabIndex={0}
         onClick={onSelect}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            onSelect();
-          }
-        }}
         className={cn(
-          "flex cursor-pointer flex-col gap-2.5 rounded-lg border border-border bg-card p-3 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+          "flex cursor-pointer flex-col gap-2.5 rounded-lg border border-border bg-card p-3 transition-colors",
           selected && "border-ring bg-accent/15",
         )}
       >
