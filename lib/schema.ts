@@ -199,8 +199,8 @@ export const shootingScheduleEntrySchema = z.object({
   /** 表示グループ用（6〜12）。 */
   month: z.number().int().min(1).max(12),
   kind: shootingScheduleSlotKindSchema.default("slot"),
-  /** 1〜8（kind=slot のとき。6月など同一撮影月に2回分ある場合は8まで）。 */
-  slotIndex: z.number().int().min(1).max(8).optional(),
+  /** 1〜48（kind=slot のとき。同一撮影月に枠を追加し続けられる）。 */
+  slotIndex: z.number().int().min(1).max(48).optional(),
   shootDate: z.string().default(""),
   /** 動画の内容（概要・ネタ）。 */
   videoContent: z.string().default(""),

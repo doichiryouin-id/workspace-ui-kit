@@ -22,7 +22,7 @@ import {
   type VideoAnalytics,
   type MilestoneMap,
 } from "@/lib/schema";
-import { getPublishScheduleList } from "@/lib/computed/shooting-schedule";
+import { getPublishScheduleList, createEmptyShootingScheduleSlot } from "@/lib/computed/shooting-schedule";
 import type { ShootingSchedulePatch } from "@/components/workspace/ShootingSchedulePane";
 import { type YouTubeAnalyticsFetchResult } from "@/lib/youtube/fetch-analytics";
 import { SidebarInset, SidebarProvider, useSidebar } from "@/components/ui/sidebar";
@@ -129,6 +129,12 @@ function WorkspaceBody({
     },
     [],
   );
+
+  const addShootingScheduleEntry = useCallback(() => {
+    const entry = createEmptyShootingScheduleSlot(shootingSchedule);
+    setShootingSchedule((prev) => [...prev, entry]);
+    setSelectedShootingScheduleId(entry.id);
+  }, [shootingSchedule]);
 
   const fetchYouTubeAnalyticsForSchedule = useCallback(
     async (
@@ -335,6 +341,7 @@ function WorkspaceBody({
               selectedShootingScheduleId={selectedShootingScheduleId}
               onSelectShootingScheduleEntry={selectShootingScheduleEntry}
               onUpdateShootingScheduleEntry={updateShootingScheduleEntry}
+              onAddShootingScheduleEntry={addShootingScheduleEntry}
               width={widths.pane2}
             />
             <PaneResizeHandle

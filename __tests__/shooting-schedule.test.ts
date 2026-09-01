@@ -1,10 +1,12 @@
 import { describe, it, expect } from "vitest";
 
 import {
+  createEmptyShootingScheduleSlot,
   flattenShootingScheduleForPane2,
   getPublishScheduleList,
   groupShootingScheduleByMonth,
   isShootingEntryFilled,
+  resolveScheduleMonths,
 } from "@/lib/computed/shooting-schedule";
 import { shootingScheduleSchema, EMPTY_VIDEO_ANALYTICS } from "@/lib/schema";
 
@@ -40,6 +42,73 @@ describe("shooting-schedule.json", () => {
     expect(flat[slotCount]?.kind).toBe("free");
     expect(flat[slotCount - 1]?.month).toBe(12);
     expect(flat[june.slots.length - 1]?.month).toBe(6);
+  });
+});
+
+describe("resolveScheduleMonths", () => {
+  it("既定月にデータ上の月（例: 1月）をマージする", () => {
+    const months = resolveScheduleMonths([
+      {
+        id: "sch-01-1",
+        month: 1,
+        kind: "slot",
+        slotIndex: 1,
+        shootDate: "",
+        videoContent: "",
+        videoTitle: "",
+        thumbnailTitle: "",
+        thumbnailImageUrl: "",
+        publishDate: "",
+        url: "",
+        freeNote: "",
+        analytics: EMPTY_VIDEO_ANALYTICS,
+      },
+    ]);
+    expect(months).toContain(1);
+    expect(months).toContain(6);
+    expect(months[0]).toBe(1);
+  });
+});
+
+describe("createEmptyShootingScheduleSlot", () => {
+  it("最後の slot と同じ月で slotIndex を +1 する", () => {
+    const parsed = shootingScheduleSchema.parse(shootingScheduleData);
+    const created = createEmptyShootingScheduleSlot(
+      parsed,
+      new Date("2026-09-01T00:00:00Z"),
+    );
+    expect(created.kind).toBe("slot");
+    expect(created.month).toBe(12);
+    expect(created.slotIndex).toBe(5);
+    expect(created.publishDate).toBe("");
+    expect(created.id).toMatch(/^sch-12-5-/);
+
+    const withCreated = [...parsed, created];
+    const flat = flattenShootingScheduleForPane2(withCreated);
+    const slots = flat.filter((e) => e.kind === "slot");
+    expect(slots).toHaveLength(33);
+    expect(slots.at(-1)?.id).toBe(created.id);
+  });
+
+  it("slotIndex が 48 を超えると同月を繰り上げる", () => {
+    const filled = Array.from({ length: 48 }, (_, i) => ({
+      id: `sch-12-${i + 1}`,
+      month: 12,
+      kind: "slot" as const,
+      slotIndex: i + 1,
+      shootDate: "",
+      videoContent: "",
+      videoTitle: "",
+      thumbnailTitle: "",
+      thumbnailImageUrl: "",
+      publishDate: "",
+      url: "",
+      freeNote: "",
+      analytics: EMPTY_VIDEO_ANALYTICS,
+    }));
+    const created = createEmptyShootingScheduleSlot(filled);
+    expect(created.month).toBe(1);
+    expect(created.slotIndex).toBe(1);
   });
 });
 

@@ -5,7 +5,10 @@
 import { format } from "date-fns";
 
 import { parseISODate } from "@/lib/computed/profile";
-import { type ShootingScheduleEntry } from "@/lib/schema";
+import {
+  EMPTY_VIDEO_ANALYTICS,
+  type ShootingScheduleEntry,
+} from "@/lib/schema";
 
 export const SHOOTING_SCHEDULE_MONTHS = [6, 7, 8, 9, 10, 11, 12] as const;
 export const SLOTS_PER_MONTH = 4;
@@ -47,11 +50,21 @@ export function isShootingEntryFilled(entry: ShootingScheduleEntry): boolean {
   );
 }
 
+/** 既定月（6〜12）とデータ上の月をマージし、昇順で返す。 */
+export function resolveScheduleMonths(
+  entries: ShootingScheduleEntry[],
+  baseMonths: readonly number[] = SHOOTING_SCHEDULE_MONTHS,
+): number[] {
+  const fromData = entries.map((e) => e.month);
+  return [...new Set([...baseMonths, ...fromData])].sort((a, b) => a - b);
+}
+
 export function groupShootingScheduleByMonth(
   entries: ShootingScheduleEntry[],
-  months: readonly number[] = SHOOTING_SCHEDULE_MONTHS,
+  months?: readonly number[],
 ): ShootingScheduleMonthGroup[] {
-  return months.map((month) => {
+  const resolved = months ?? resolveScheduleMonths(entries);
+  return resolved.map((month) => {
     const monthEntries = entries.filter((e) => e.month === month);
     const slots = monthEntries
       .filter((e) => e.kind === "slot")
@@ -74,7 +87,7 @@ export function groupShootingScheduleByMonth(
 /** Pane 2: 月見出しなし。全 slot を月順に並べ、フリー枠は末尾に1つだけ。 */
 export function flattenShootingScheduleForPane2(
   entries: ShootingScheduleEntry[],
-  months: readonly number[] = SHOOTING_SCHEDULE_MONTHS,
+  months?: readonly number[],
 ): ShootingScheduleEntry[] {
   const groups = groupShootingScheduleByMonth(entries, months);
   const slots = groups.flatMap((group) => group.slots);
@@ -99,4 +112,40 @@ export function getPublishScheduleList(
       month: e.month,
     }))
     .sort((a, b) => a.publishDate.localeCompare(b.publishDate, "ja"));
+}
+
+/** Pane 2「枠を追加」用の空 slot を1つ作る。 */
+export function createEmptyShootingScheduleSlot(
+  entries: ShootingScheduleEntry[],
+  now: Date = new Date(),
+): ShootingScheduleEntry {
+  const slots = entries.filter((e) => e.kind === "slot");
+  const lastSlot = slots.at(-1);
+  let month = lastSlot?.month ?? now.getMonth() + 1;
+  const maxIndex = slots
+    .filter((e) => e.month === month)
+    .reduce((max, e) => Math.max(max, e.slotIndex ?? 0), 0);
+
+  let slotIndex = maxIndex + 1;
+  if (slotIndex > 48) {
+    month = month === 12 ? 1 : month + 1;
+    slotIndex = 1;
+  }
+
+  return {
+    id: `sch-${month}-${slotIndex}-${now.getTime()}`,
+    month,
+    kind: "slot",
+    slotIndex,
+    shootDate: "",
+    videoContent: "",
+    videoTitle: "",
+    thumbnailTitle: "",
+    thumbnailImageUrl: "",
+    publishDate: "",
+    url: "",
+    freeNote: "",
+    analytics: { ...EMPTY_VIDEO_ANALYTICS },
+    milestones: {},
+  };
 }

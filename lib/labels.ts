@@ -192,6 +192,7 @@ export const PANE2_SCHEDULE = {
   urlDropHint: "URLをここにドロップ",
   freeSlot: "フリー枠",
   freeNotePlaceholder: "未定のネタ・メモ・リンクなど自由に",
+  addSlot: "枠を追加",
 } as const;
 
 /** Pane 1 公開予定一覧。 */
