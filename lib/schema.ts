@@ -155,6 +155,8 @@ export const videoAnalyticsSchema = z.object({
   likes: z.string().default(""),
   comments: z.string().default(""),
   subscribersGained: z.string().default(""),
+  /** チャンネル登録者減（離脱）。 */
+  subscribersLost: z.string().default(""),
   memo: z.string().default(""),
   /** ISO 8601。API 自動取得の最終実行時刻。 */
   fetchedAt: z.string().default(""),

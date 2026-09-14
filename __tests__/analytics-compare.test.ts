@@ -5,8 +5,10 @@ import {
   computeMilestoneCompareBenchmarks,
   compareCellPendingLabel,
   compareToBenchmark,
+  formatCompareCell,
   getMilestoneMetricValue,
   getPublishedCompareRows,
+  getSubscribersNet,
   isCompareCellPending,
   isPublishedScheduleEntry,
   parseMetricNumber,
@@ -181,18 +183,55 @@ describe("isCompareCellPending", () => {
       },
     },
   };
+  /** 公開翌日（24h は到達・Analytics 遅延、3d は未到達） */
+  const ref = new Date("2026-06-27T12:00:00+09:00");
 
   it("Analytics 遅延中の 0 は反映待ち", () => {
-    expect(
-      isCompareCellPending(row, "24h"),
-    ).toBe(true);
-    expect(compareCellPendingLabel("2026-06-26", "24h")).toBe("analyticsLag");
+    expect(isCompareCellPending(row, "24h", ref)).toBe(true);
+    expect(compareCellPendingLabel("2026-06-26", "24h", ref)).toBe(
+      "analyticsLag",
+    );
   });
 
   it("未到達ウィンドウは pending", () => {
+    expect(isCompareCellPending(row, "3d", ref)).toBe(true);
+    expect(compareCellPendingLabel("2026-06-26", "3d", ref)).toBe("notDue");
+  });
+});
+
+describe("getSubscribersNet", () => {
+  it("獲得 − 離脱を返す", () => {
     expect(
-      isCompareCellPending(row, "3d"),
-    ).toBe(true);
-    expect(compareCellPendingLabel("2026-06-26", "3d")).toBe("notDue");
+      getSubscribersNet({
+        ...EMPTY_VIDEO_ANALYTICS,
+        subscribersGained: "12",
+        subscribersLost: "3",
+      }),
+    ).toBe(9);
+  });
+
+  it("両方空なら null", () => {
+    expect(getSubscribersNet(EMPTY_VIDEO_ANALYTICS)).toBeNull();
+  });
+
+  it("片方だけでも計算する", () => {
+    expect(
+      getSubscribersNet({
+        ...EMPTY_VIDEO_ANALYTICS,
+        subscribersGained: "5",
+      }),
+    ).toBe(5);
+    expect(
+      getSubscribersNet({
+        ...EMPTY_VIDEO_ANALYTICS,
+        subscribersLost: "2",
+      }),
+    ).toBe(-2);
+  });
+
+  it("増減ネットは符号付きで表示する", () => {
+    expect(formatCompareCell("9", "subscribersNet")).toBe("+9");
+    expect(formatCompareCell("-2", "subscribersNet")).toBe("-2");
+    expect(formatCompareCell("0", "subscribersNet")).toBe("0");
   });
 });

@@ -308,6 +308,14 @@ export function VideoAnalyticsPane({
                     placeholder="12"
                   />
                 </InlineFieldRow>
+                <InlineFieldRow label={PANE3_ANALYTICS.subscribersLost}>
+                  <InlineTextField
+                    value={entry.analytics.subscribersLost}
+                    onSave={(v) => onUpdateAnalytics({ subscribersLost: v })}
+                    ariaLabel={PANE3_ANALYTICS.subscribersLost}
+                    placeholder="3"
+                  />
+                </InlineFieldRow>
                 <InlineFieldRow label={PANE3_ANALYTICS.memo}>
                   <InlineTextareaField
                     value={entry.analytics.memo}

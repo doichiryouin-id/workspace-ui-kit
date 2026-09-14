@@ -102,7 +102,7 @@ async function fetchAnalyticsApiMetrics(
     startDate: "2020-01-01",
     endDate,
     metrics:
-      "averageViewDuration,averageViewPercentage,subscribersGained",
+      "averageViewDuration,averageViewPercentage,subscribersGained,subscribersLost",
     dimensions: "video",
     filters: `video==${videoId}`,
   });
@@ -147,6 +147,9 @@ async function fetchAnalyticsApiMetrics(
   }
   if (byName.subscribersGained != null) {
     patch.subscribersGained = String(byName.subscribersGained);
+  }
+  if (byName.subscribersLost != null) {
+    patch.subscribersLost = String(byName.subscribersLost);
   }
 
   return patch;

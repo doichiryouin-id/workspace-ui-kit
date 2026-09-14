@@ -24,6 +24,7 @@ export async function GET() {
       averageViewRate: analyticsApi,
       averageViewDuration: analyticsApi,
       subscribersGained: analyticsApi,
+      subscribersLost: analyticsApi,
     },
     missing: [
       !apiKey && "YOUTUBE_API_KEY（視聴回数・高評価・コメント）",

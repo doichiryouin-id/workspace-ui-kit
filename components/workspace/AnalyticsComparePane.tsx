@@ -72,6 +72,7 @@ const METRIC_SHORT: Record<
   impressions: PANE4_COMPARE.impressions,
   ctrPercent: PANE4_COMPARE.ctr,
   averageViewRatePercent: PANE4_COMPARE.retention,
+  subscribersNet: PANE4_COMPARE.subscribersNet,
 };
 
 type BenchmarksByWindow = Record<
