@@ -214,6 +214,8 @@ export const shootingScheduleEntrySchema = z.object({
   url: z.string().default(""),
   /** kind=free の自由記入。 */
   freeNote: z.string().default(""),
+  /** 編集・言い回しなどの工夫。登録者推移の公開日に自動で並べる。 */
+  tacticsNote: z.string().default(""),
   videoPlanId: z.string().optional(),
   /** Pane 3: 公開後の YouTube 分析数値。 */
   analytics: videoAnalyticsSchema.default(EMPTY_VIDEO_ANALYTICS),

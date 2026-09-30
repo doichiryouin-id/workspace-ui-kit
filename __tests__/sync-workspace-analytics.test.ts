@@ -23,6 +23,7 @@ function slot(partial: Partial<ShootingScheduleEntry> & { id: string }): Shootin
     publishDate: partial.publishDate ?? "2026-07-03",
     url: partial.url ?? "",
     freeNote: "",
+    tacticsNote: "",
     analytics: partial.analytics ?? { ...EMPTY_VIDEO_ANALYTICS },
     milestones: partial.milestones ?? {},
   };

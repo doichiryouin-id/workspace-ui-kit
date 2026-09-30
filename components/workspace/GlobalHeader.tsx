@@ -2,7 +2,7 @@
 
 import { Settings } from "lucide-react";
 
-import { type Channel } from "@/lib/schema";
+import { type Channel, type ShootingScheduleEntry } from "@/lib/schema";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -19,11 +19,13 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { SettingsDialogContent } from "@/components/workspace/SettingsDialog";
+import { SubscriberHistory } from "@/components/workspace/SubscriberHistory";
 
 type GlobalHeaderProps = {
   workspaceName: string;
   selectionTitle: string;
   channels: Channel[];
+  shootingSchedule: ShootingScheduleEntry[];
   onAddChannel: (name: string) => void;
   onDeleteChannel: (deptId: string) => void;
 };
@@ -32,6 +34,7 @@ export function GlobalHeader({
   workspaceName,
   selectionTitle,
   channels,
+  shootingSchedule,
   onAddChannel,
   onDeleteChannel,
 }: GlobalHeaderProps) {
@@ -53,6 +56,8 @@ export function GlobalHeader({
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
+
+      <SubscriberHistory shootingSchedule={shootingSchedule} />
 
       <Dialog>
         <Tooltip>

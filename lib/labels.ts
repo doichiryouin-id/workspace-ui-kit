@@ -196,6 +196,21 @@ export const PANE2_SCHEDULE = {
   freeSlot: "フリー枠",
   freeNotePlaceholder: "未定のネタ・メモ・リンクなど自由に",
   addSlot: "枠を追加",
+  tacticsNote: "工夫したこと",
+  tacticsNotePlaceholder: "編集のやり方・言い回しなど、いつもと変えた点",
+} as const;
+
+/** グローバルヘッダーのチャンネル登録者推移。 */
+export const SUBSCRIBER_HISTORY = {
+  label: "登録者",
+  trigger: "推移",
+  tacticsCount: "工夫",
+  title: "チャンネル登録者の推移",
+  description: "日ごとの増減（YouTube Analytics）。工夫した動画の公開日にメモを表示",
+  loading: "読み込み中…",
+  empty: "まだ記録がありません",
+  untitled: "(無題)",
+  retry: "再読み込み",
 } as const;
 
 /** Pane 1 公開予定一覧。 */

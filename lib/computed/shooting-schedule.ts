@@ -145,6 +145,7 @@ export function createEmptyShootingScheduleSlot(
     publishDate: "",
     url: "",
     freeNote: "",
+    tacticsNote: "",
     analytics: { ...EMPTY_VIDEO_ANALYTICS },
     milestones: {},
   };

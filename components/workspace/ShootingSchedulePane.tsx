@@ -31,6 +31,7 @@ export type ShootingSchedulePatch = Partial<
     | "publishDate"
     | "url"
     | "freeNote"
+    | "tacticsNote"
   >
 >;
 
@@ -181,6 +182,14 @@ function ScheduleSlotCard({
               value={entry.url}
               onSave={(v) => onUpdate({ url: v })}
               ariaLabel={PANE2_SCHEDULE.url}
+            />
+          </InlineFieldRow>
+          <InlineFieldRow label={PANE2_SCHEDULE.tacticsNote}>
+            <InlineTextareaField
+              value={entry.tacticsNote ?? ""}
+              onSave={(v) => onUpdate({ tacticsNote: v })}
+              ariaLabel={PANE2_SCHEDULE.tacticsNote}
+              placeholder={PANE2_SCHEDULE.tacticsNotePlaceholder}
             />
           </InlineFieldRow>
         </div>

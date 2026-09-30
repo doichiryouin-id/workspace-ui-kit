@@ -324,6 +324,7 @@ function WorkspaceBody({
           workspaceName={workspace.name}
           selectionTitle={headerSelectionTitle}
           channels={channels}
+          shootingSchedule={shootingSchedule}
           onAddChannel={addChannel}
           onDeleteChannel={deleteChannel}
         />
