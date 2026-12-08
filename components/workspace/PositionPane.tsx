@@ -61,6 +61,13 @@ export function PositionPane({
               {PANE1_SECTION.shotLegend}
             </span>
             <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+              <span
+                className="size-3 shrink-0 rounded-sm bg-stage-idea-muted"
+                aria-hidden="true"
+              />
+              {PANE1_SECTION.shotMissingUrlLegend}
+            </span>
+            <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
               <Circle
                 className="size-3 text-stage-in-production-foreground"
                 aria-hidden="true"
@@ -77,6 +84,7 @@ export function PositionPane({
               <ul className="flex flex-col gap-0.5 px-1">
                 {publishItems.map((item) => {
                   const active = selectedPublishId === item.id;
+                  const shotMissingUrl = item.shot && !item.hasUrl;
                   return (
                     <li key={item.id}>
                       <Tooltip>
@@ -87,15 +95,24 @@ export function PositionPane({
                               onClick={() => onSelectPublish(item.id)}
                               className={cn(
                                 "flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs",
-                                active
-                                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                                  : "hover:bg-sidebar-accent/60",
+                                shotMissingUrl
+                                  ? "bg-stage-idea-muted hover:bg-stage-idea-muted"
+                                  : active
+                                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                                    : "hover:bg-sidebar-accent/60",
+                                shotMissingUrl &&
+                                  active &&
+                                  "ring-1 ring-sidebar-ring",
                               )}
                             >
                               {item.shot ? (
                                 <CheckCircle2
                                   className="size-3.5 shrink-0 text-stage-published-foreground"
-                                  aria-label={PANE1_SECTION.shot}
+                                  aria-label={
+                                    shotMissingUrl
+                                      ? PANE1_SECTION.shotMissingUrl
+                                      : PANE1_SECTION.shot
+                                  }
                                 />
                               ) : (
                                 <Circle
@@ -123,9 +140,11 @@ export function PositionPane({
                           <p className="text-sm">{item.title}</p>
                           <p className="text-xs text-muted-foreground">
                             公開 {item.publishDate} ·{" "}
-                            {item.shot
-                              ? PANE1_SECTION.shot
-                              : PANE1_SECTION.upcoming}
+                            {shotMissingUrl
+                              ? PANE1_SECTION.shotMissingUrl
+                              : item.shot
+                                ? PANE1_SECTION.shot
+                                : PANE1_SECTION.upcoming}
                           </p>
                         </TooltipContent>
                       </Tooltip>

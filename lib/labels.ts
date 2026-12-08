@@ -225,8 +225,10 @@ export const PANE1_SECTION = {
   publishCalendarScheduled: "公開予定日",
   shot: "撮影済",
   upcoming: "未撮影",
+  shotMissingUrl: "撮影済・URL未設定",
   shotLegend: "撮影済",
   upcomingLegend: "未撮影",
+  shotMissingUrlLegend: "撮影済・URLなし",
 } as const;
 
 // ===== 画面共通文言（Phase A: 固定ラベル集約） =====

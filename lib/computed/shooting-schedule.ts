@@ -29,6 +29,8 @@ export type PublishScheduleListItem = {
   month: number;
   /** Pane 2 で選んだ撮影状態（公開日だけでは判断しない）。 */
   shot: boolean;
+  /** URL が入っているか（撮影済かつ未設定の強調用）。 */
+  hasUrl: boolean;
 };
 
 export function monthLabel(month: number): string {
@@ -118,6 +120,7 @@ export function getPublishScheduleList(
         "（タイトル未入力）",
       month: e.month,
       shot: isScheduleEntryShot(e),
+      hasUrl: e.url.trim() !== "",
     }))
     .sort((a, b) => a.publishDate.localeCompare(b.publishDate, "ja"));
 }

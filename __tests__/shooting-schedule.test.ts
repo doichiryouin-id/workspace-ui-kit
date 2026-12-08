@@ -175,6 +175,7 @@ describe("getPublishScheduleList", () => {
     expect(list[0]?.title).toBe("横になる時にめまいがする");
     expect(list[0]?.publishDateLabel).toBe("7/3");
     expect(list[0]?.shot).toBe(true);
+    expect(list[0]?.hasUrl).toBe(false);
   });
 
   it("公開日・撮影日があっても shootStatus=upcoming なら未撮影", () => {
@@ -201,5 +202,31 @@ describe("getPublishScheduleList", () => {
     expect(list).toHaveLength(1);
     expect(list[0]?.shot).toBe(false);
     expect(list[0]?.publishDateLabel).toBe("9/1");
+    expect(list[0]?.hasUrl).toBe(false);
+  });
+
+  it("URL が入っていれば hasUrl=true", () => {
+    const list = getPublishScheduleList([
+      {
+        id: "sch-09-1",
+        month: 9,
+        kind: "slot",
+        slotIndex: 1,
+        shootDate: "",
+        shootStatus: "shot",
+        videoContent: "公開済みネタ",
+        videoTitle: "",
+        thumbnailTitle: "",
+        thumbnailImageUrl: "",
+        publishDate: "2026-09-15",
+        url: "https://youtu.be/abcdefghijk",
+        freeNote: "",
+        tacticsNote: "",
+        analytics: EMPTY_VIDEO_ANALYTICS,
+        milestones: {},
+      },
+    ]);
+    expect(list[0]?.shot).toBe(true);
+    expect(list[0]?.hasUrl).toBe(true);
   });
 });
