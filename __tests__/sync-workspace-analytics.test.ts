@@ -16,6 +16,7 @@ function slot(partial: Partial<ShootingScheduleEntry> & { id: string }): Shootin
     kind: "slot",
     slotIndex: 1,
     shootDate: "",
+    shootStatus: "upcoming",
     videoContent: "",
     videoTitle: partial.videoTitle ?? "title",
     thumbnailTitle: "",

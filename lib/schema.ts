@@ -195,8 +195,11 @@ export type MilestoneMap = z.infer<typeof milestoneMapSchema>;
 
 export type CompareWindow = MilestoneWindow | "lifetime";
 
-/** 1 枠分の撮影予定。月4本 + フリー枠。 */
-export const shootingScheduleEntrySchema = z.object({
+/** 撮影済み / 未撮影（Pane 1 の色分け・Pane 2 の選択用）。 */
+export const shootStatusSchema = z.enum(["shot", "upcoming"]);
+export type ShootStatus = z.infer<typeof shootStatusSchema>;
+
+const shootingScheduleEntryObjectSchema = z.object({
   id: z.string(),
   /** 表示グループ用（6〜12）。 */
   month: z.number().int().min(1).max(12),
@@ -204,6 +207,11 @@ export const shootingScheduleEntrySchema = z.object({
   /** 1〜48（kind=slot のとき。同一撮影月に枠を追加し続けられる）。 */
   slotIndex: z.number().int().min(1).max(48).optional(),
   shootDate: z.string().default(""),
+  /**
+   * 撮影状態。旧データに無い場合は撮影日の有無から初期化する
+   *（以後はユーザー選択が正）。
+   */
+  shootStatus: shootStatusSchema.default("upcoming"),
   /** 動画の内容（概要・ネタ）。 */
   videoContent: z.string().default(""),
   videoTitle: z.string().default(""),
@@ -222,7 +230,22 @@ export const shootingScheduleEntrySchema = z.object({
   /** 公開後マイルストーン（24h / 3d / 7d / 30d）の IMP・CTR・視聴。 */
   milestones: milestoneMapSchema.default({}),
 });
-export type ShootingScheduleEntry = z.infer<typeof shootingScheduleEntrySchema>;
+
+/** 1 枠分の撮影予定。月4本 + フリー枠。 */
+export const shootingScheduleEntrySchema = z.preprocess((raw) => {
+  if (!raw || typeof raw !== "object") return raw;
+  const entry = raw as Record<string, unknown>;
+  if (entry.shootStatus != null) return raw;
+  const shootDate =
+    typeof entry.shootDate === "string" ? entry.shootDate.trim() : "";
+  return {
+    ...entry,
+    shootStatus: shootDate !== "" ? "shot" : "upcoming",
+  };
+}, shootingScheduleEntryObjectSchema);
+export type ShootingScheduleEntry = z.infer<
+  typeof shootingScheduleEntryObjectSchema
+>;
 
 export const shootingScheduleSchema = z.array(shootingScheduleEntrySchema);
 

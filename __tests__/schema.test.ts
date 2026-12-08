@@ -32,6 +32,31 @@ describe("data/*.json schema validation", () => {
     const result = shootingScheduleSchema.safeParse(shootingScheduleData);
     expect(result.success).toBe(true);
   });
+
+  it("shootStatus が無い旧データは撮影日の有無から初期化する", () => {
+    const result = shootingScheduleSchema.safeParse([
+      {
+        id: "sch-shot",
+        month: 6,
+        kind: "slot",
+        slotIndex: 1,
+        shootDate: "2026-06-10",
+        publishDate: "2026-07-03",
+      },
+      {
+        id: "sch-upcoming",
+        month: 6,
+        kind: "slot",
+        slotIndex: 2,
+        shootDate: "",
+        publishDate: "2026-07-10",
+      },
+    ]);
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(result.data[0]?.shootStatus).toBe("shot");
+    expect(result.data[1]?.shootStatus).toBe("upcoming");
+  });
 });
 
 describe("schema rejects invalid data", () => {

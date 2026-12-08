@@ -22,6 +22,7 @@ describe("isPublishedScheduleEntry", () => {
     kind: "slot" as const,
     slotIndex: 1,
     shootDate: "",
+    shootStatus: "upcoming" as const,
     videoContent: "ネタ",
     videoTitle: "タイトル",
     thumbnailTitle: "",
@@ -29,6 +30,7 @@ describe("isPublishedScheduleEntry", () => {
     publishDate: "2026-07-03",
     url: "",
     freeNote: "",
+    tacticsNote: "",
     analytics: EMPTY_VIDEO_ANALYTICS,
     milestones: {},
   };
@@ -61,6 +63,7 @@ describe("computeCompareBenchmarks", () => {
       kind: "slot",
       slotIndex: 1,
       shootDate: "",
+      shootStatus: "upcoming" as const,
       videoContent: "",
       videoTitle: "A",
       thumbnailTitle: "",
@@ -68,6 +71,7 @@ describe("computeCompareBenchmarks", () => {
       publishDate: "2026-07-03",
       url: "https://youtu.be/aaaaaaaaaaa",
       freeNote: "",
+      tacticsNote: "",
       analytics: {
         ...EMPTY_VIDEO_ANALYTICS,
         views: "1000",
@@ -89,6 +93,7 @@ describe("computeCompareBenchmarks", () => {
       kind: "slot",
       slotIndex: 2,
       shootDate: "",
+      shootStatus: "upcoming" as const,
       videoContent: "",
       videoTitle: "B",
       thumbnailTitle: "",
@@ -96,6 +101,7 @@ describe("computeCompareBenchmarks", () => {
       publishDate: "2026-07-10",
       url: "https://youtu.be/bbbbbbbbbbb",
       freeNote: "",
+      tacticsNote: "",
       analytics: {
         ...EMPTY_VIDEO_ANALYTICS,
         views: "2000",
@@ -122,6 +128,7 @@ describe("computeCompareBenchmarks", () => {
         kind: "slot",
         slotIndex: 1,
         shootDate: "",
+        shootStatus: "upcoming" as const,
         videoContent: "",
         videoTitle: "A",
         thumbnailTitle: "",
@@ -129,6 +136,7 @@ describe("computeCompareBenchmarks", () => {
         publishDate: "2026-07-03",
         url: "https://youtu.be/aaaaaaaaaaa",
         freeNote: "",
+        tacticsNote: "",
         analytics: EMPTY_VIDEO_ANALYTICS,
         milestones: {
           "7d": {

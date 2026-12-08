@@ -11,12 +11,12 @@ import {
 } from "@/lib/workspace-sync/types";
 
 describe("workspaceSnapshotFingerprint", () => {
-  const snapshot: WorkspaceSnapshot = {
+  const snapshot: WorkspaceSnapshot = workspaceSnapshotSchema.parse({
     channels: positionsData,
     videoPlans: videoPlansData,
     shootingSchedule: shootingScheduleData,
     workspace: workspaceData,
-  };
+  });
 
   it("同じスナップショットは同じ指紋になる", () => {
     const a = workspaceSnapshotFingerprint(snapshot);

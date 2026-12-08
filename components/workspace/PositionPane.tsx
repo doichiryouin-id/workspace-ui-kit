@@ -1,7 +1,10 @@
 "use client";
 
+import { CheckCircle2, Circle } from "lucide-react";
+
 import { type PublishScheduleListItem } from "@/lib/computed/shooting-schedule";
 import { PANE1_SECTION } from "@/lib/labels";
+import { cn } from "@/lib/utils";
 import { Pane1Toggle } from "@/components/workspace/Pane1Toggle";
 import {
   Sidebar,
@@ -49,6 +52,22 @@ export function PositionPane({
           <SidebarGroupLabel className="px-2 text-xs font-semibold tracking-wide text-sidebar-foreground/70 uppercase">
             {PANE1_SECTION.publishSchedule}
           </SidebarGroupLabel>
+          <div className="mb-1.5 flex flex-col gap-0.5 px-2">
+            <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+              <CheckCircle2
+                className="size-3 text-stage-published-foreground"
+                aria-hidden="true"
+              />
+              {PANE1_SECTION.shotLegend}
+            </span>
+            <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+              <Circle
+                className="size-3 text-stage-in-production-foreground"
+                aria-hidden="true"
+              />
+              {PANE1_SECTION.upcomingLegend}
+            </span>
+          </div>
           <SidebarGroupContent>
             {publishItems.length === 0 ? (
               <p className="px-2 py-1 text-xs text-muted-foreground">
@@ -66,16 +85,35 @@ export function PositionPane({
                             <button
                               type="button"
                               onClick={() => onSelectPublish(item.id)}
-                              className={
+                              className={cn(
+                                "flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs",
                                 active
-                                  ? "w-full min-w-0 truncate rounded-md bg-sidebar-accent px-2 py-1.5 text-left text-xs text-sidebar-accent-foreground"
-                                  : "w-full min-w-0 truncate rounded-md px-2 py-1.5 text-left text-xs hover:bg-sidebar-accent/60"
-                              }
+                                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                                  : "hover:bg-sidebar-accent/60",
+                              )}
                             >
-                              <span className="mr-1.5 tabular-nums font-medium text-foreground">
+                              {item.shot ? (
+                                <CheckCircle2
+                                  className="size-3.5 shrink-0 text-stage-published-foreground"
+                                  aria-label={PANE1_SECTION.shot}
+                                />
+                              ) : (
+                                <Circle
+                                  className="size-3.5 shrink-0 text-stage-in-production-foreground"
+                                  aria-label={PANE1_SECTION.upcoming}
+                                />
+                              )}
+                              <span
+                                className={cn(
+                                  "shrink-0 tabular-nums font-medium",
+                                  item.shot
+                                    ? "text-stage-published-foreground"
+                                    : "text-stage-in-production-foreground",
+                                )}
+                              >
                                 {item.publishDateLabel}
                               </span>
-                              <span className="text-muted-foreground">
+                              <span className="min-w-0 truncate text-muted-foreground">
                                 {item.title}
                               </span>
                             </button>
@@ -84,7 +122,10 @@ export function PositionPane({
                         <TooltipContent side="right">
                           <p className="text-sm">{item.title}</p>
                           <p className="text-xs text-muted-foreground">
-                            公開 {item.publishDate}
+                            公開 {item.publishDate} ·{" "}
+                            {item.shot
+                              ? PANE1_SECTION.shot
+                              : PANE1_SECTION.upcoming}
                           </p>
                         </TooltipContent>
                       </Tooltip>

@@ -176,6 +176,10 @@ export const PANE2_ROW = {
 /** Pane 2 撮影スケジュール（6〜12月・月4本 + フリー枠）。 */
 export const PANE2_SCHEDULE = {
   headerTitle: "撮影スケジュール",
+  shootStatus: "撮影状態",
+  shootStatusShot: "撮影済",
+  shootStatusUpcoming: "未撮影",
+  shootStatusOptions: ["撮影済", "未撮影"] as const,
   shootDate: "撮影日",
   videoContent: "動画の内容",
   videoContentPlaceholder: "ネタ・概要・撮影メモ",
@@ -219,6 +223,10 @@ export const PANE1_SECTION = {
   publishScheduleEmpty: "公開日が入った枠がありません",
   publishCalendarToday: "今日",
   publishCalendarScheduled: "公開予定日",
+  shot: "撮影済",
+  upcoming: "未撮影",
+  shotLegend: "撮影済",
+  upcomingLegend: "未撮影",
 } as const;
 
 // ===== 画面共通文言（Phase A: 固定ラベル集約） =====

@@ -54,6 +54,7 @@ describe("resolveScheduleMonths", () => {
         kind: "slot",
         slotIndex: 1,
         shootDate: "",
+        shootStatus: "upcoming",
         videoContent: "",
         videoTitle: "",
         thumbnailTitle: "",
@@ -61,7 +62,9 @@ describe("resolveScheduleMonths", () => {
         publishDate: "",
         url: "",
         freeNote: "",
+        tacticsNote: "",
         analytics: EMPTY_VIDEO_ANALYTICS,
+        milestones: {},
       },
     ]);
     expect(months).toContain(1);
@@ -97,6 +100,7 @@ describe("createEmptyShootingScheduleSlot", () => {
       kind: "slot" as const,
       slotIndex: i + 1,
       shootDate: "",
+      shootStatus: "upcoming" as const,
       videoContent: "",
       videoTitle: "",
       thumbnailTitle: "",
@@ -104,7 +108,9 @@ describe("createEmptyShootingScheduleSlot", () => {
       publishDate: "",
       url: "",
       freeNote: "",
+      tacticsNote: "",
       analytics: EMPTY_VIDEO_ANALYTICS,
+      milestones: {},
     }));
     const created = createEmptyShootingScheduleSlot(filled);
     expect(created.month).toBe(1);
@@ -119,6 +125,7 @@ describe("isShootingEntryFilled", () => {
     kind: "slot" as const,
     slotIndex: 1,
     shootDate: "",
+    shootStatus: "upcoming" as const,
     videoContent: "",
     videoTitle: "",
     thumbnailTitle: "",
@@ -126,7 +133,9 @@ describe("isShootingEntryFilled", () => {
     publishDate: "",
     url: "",
     freeNote: "",
+    tacticsNote: "",
     analytics: EMPTY_VIDEO_ANALYTICS,
+    milestones: {},
   };
 
   it("タイトルまたは内容があれば入力済", () => {
@@ -149,6 +158,7 @@ describe("getPublishScheduleList", () => {
         kind: "slot",
         slotIndex: 1,
         shootDate: "2026-06-10",
+        shootStatus: "shot",
         videoContent: "横になる時にめまいがする",
         videoTitle: "",
         thumbnailTitle: "",
@@ -156,11 +166,40 @@ describe("getPublishScheduleList", () => {
         publishDate: "2026-07-03",
         url: "",
         freeNote: "",
+        tacticsNote: "",
         analytics: EMPTY_VIDEO_ANALYTICS,
+        milestones: {},
       },
     ]);
     expect(list).toHaveLength(1);
     expect(list[0]?.title).toBe("横になる時にめまいがする");
     expect(list[0]?.publishDateLabel).toBe("7/3");
+    expect(list[0]?.shot).toBe(true);
+  });
+
+  it("公開日・撮影日があっても shootStatus=upcoming なら未撮影", () => {
+    const list = getPublishScheduleList([
+      {
+        id: "sch-08-1",
+        month: 8,
+        kind: "slot",
+        slotIndex: 1,
+        shootDate: "2026-08-20",
+        shootStatus: "upcoming",
+        videoContent: "これから撮るネタ",
+        videoTitle: "",
+        thumbnailTitle: "",
+        thumbnailImageUrl: "",
+        publishDate: "2026-09-01",
+        url: "",
+        freeNote: "",
+        tacticsNote: "",
+        analytics: EMPTY_VIDEO_ANALYTICS,
+        milestones: {},
+      },
+    ]);
+    expect(list).toHaveLength(1);
+    expect(list[0]?.shot).toBe(false);
+    expect(list[0]?.publishDateLabel).toBe("9/1");
   });
 });

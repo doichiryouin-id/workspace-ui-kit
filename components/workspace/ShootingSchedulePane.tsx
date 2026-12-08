@@ -15,6 +15,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   InlineDateField,
   InlineFieldRow,
+  InlineSelectField,
   InlineTextField,
   InlineTextareaField,
 } from "@/components/primitives";
@@ -23,6 +24,7 @@ import { ThumbnailDropZone } from "@/components/workspace/ThumbnailDropZone";
 export type ShootingSchedulePatch = Partial<
   Pick<
     ShootingScheduleEntry,
+    | "shootStatus"
     | "shootDate"
     | "videoContent"
     | "videoTitle"
@@ -34,6 +36,20 @@ export type ShootingSchedulePatch = Partial<
     | "tacticsNote"
   >
 >;
+
+function shootStatusLabel(
+  status: ShootingScheduleEntry["shootStatus"],
+): (typeof PANE2_SCHEDULE.shootStatusOptions)[number] {
+  return status === "shot"
+    ? PANE2_SCHEDULE.shootStatusShot
+    : PANE2_SCHEDULE.shootStatusUpcoming;
+}
+
+function shootStatusFromLabel(
+  label: string,
+): ShootingScheduleEntry["shootStatus"] {
+  return label === PANE2_SCHEDULE.shootStatusShot ? "shot" : "upcoming";
+}
 
 type ShootingSchedulePaneProps = {
   entries: ShootingScheduleEntry[];
@@ -133,6 +149,16 @@ function ScheduleSlotCard({
           className="flex flex-col gap-2.5"
           onClick={(e) => e.stopPropagation()}
         >
+          <InlineFieldRow label={PANE2_SCHEDULE.shootStatus}>
+            <InlineSelectField
+              value={shootStatusLabel(entry.shootStatus ?? "upcoming")}
+              options={PANE2_SCHEDULE.shootStatusOptions}
+              onSave={(v) =>
+                onUpdate({ shootStatus: shootStatusFromLabel(v) })
+              }
+              ariaLabel={PANE2_SCHEDULE.shootStatus}
+            />
+          </InlineFieldRow>
           <InlineFieldRow label={PANE2_SCHEDULE.shootDate}>
             <InlineDateField
               value={entry.shootDate}

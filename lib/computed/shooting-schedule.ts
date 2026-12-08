@@ -27,6 +27,8 @@ export type PublishScheduleListItem = {
   publishDateLabel: string;
   title: string;
   month: number;
+  /** Pane 2 で選んだ撮影状態（公開日だけでは判断しない）。 */
+  shot: boolean;
 };
 
 export function monthLabel(month: number): string {
@@ -95,6 +97,11 @@ export function flattenShootingScheduleForPane2(
   return freeEntry ? [...slots, freeEntry] : slots;
 }
 
+/** Pane 2 の撮影状態選択が正。公開日・撮影日では判断しない。 */
+export function isScheduleEntryShot(entry: ShootingScheduleEntry): boolean {
+  return (entry.shootStatus ?? "upcoming") === "shot";
+}
+
 /** Pane 1: 公開予定日 + タイトル一覧（撮影スケジュールの slot から派生）。 */
 export function getPublishScheduleList(
   entries: ShootingScheduleEntry[],
@@ -110,6 +117,7 @@ export function getPublishScheduleList(
         e.videoContent.trim() ||
         "（タイトル未入力）",
       month: e.month,
+      shot: isScheduleEntryShot(e),
     }))
     .sort((a, b) => a.publishDate.localeCompare(b.publishDate, "ja"));
 }
@@ -138,6 +146,7 @@ export function createEmptyShootingScheduleSlot(
     kind: "slot",
     slotIndex,
     shootDate: "",
+    shootStatus: "upcoming",
     videoContent: "",
     videoTitle: "",
     thumbnailTitle: "",
